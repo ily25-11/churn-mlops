@@ -5,3 +5,5 @@ mlruns/
 mlflow.db
 airflow/
 .venv-airflow/
+data/staging/
+data/clean/
