@@ -7,3 +7,6 @@ airflow/
 .venv-airflow/
 data/staging/
 data/clean/
+.venv-ml/
+mlartifacts/
+model/
