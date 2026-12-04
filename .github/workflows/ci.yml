@@ -8,11 +8,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.14", cache: pip }
-      - run: pip install -r requirements.txt
-      - name: Données → nettoyage → entraînement
-        run: dvc repro --no-commit
+      - run: pip install -r requirements-ci.txt
+      - name: Données
+        run: python -m src.generate_data
+      - name: Nettoyage
+        run: python -m src.prepare
+      - name: Entraînement
+        run: python -m src.train
       - name: Promotion
-        run: python src/promote.py        # nom à adapter
+        run: python -m src.promote
       - name: Tests
         run: pytest -q
       - name: Build et test de l'image
@@ -21,7 +25,7 @@ jobs:
           docker run -d --name api -p 8000:8000 churn-api:ci
           for i in $(seq 1 20); do curl -sf localhost:8000/health && break || sleep 2; done
           curl -sf -X POST localhost:8000/predict -H "Content-Type: application/json" \
-            -d '{"anciennete_mois":2,"contrat":"mensuel","appels_service_client":5,"montant_mensuel":80}'
+            -d '{"anciennete_mois":2,"contrat":"Mensuel","forfait":"Prepaye","region":"Oriental","charges_mensuelles":80.0,"data_go_mois":10.0,"nb_appels_service_client":5}'
 
   dags-airflow:
     runs-on: ubuntu-latest
