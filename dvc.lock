@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/raw/clients.csv
       hash: md5
-      md5: 4506a8e98bc1bdee6e8fbbcfbfcd6827
-      size: 361162
+      md5: c2362a7414300120e72b98b2f03663e7
+      size: 258192
     - path: src/pipeline.py
       hash: md5
       md5: f5dc78fd0195f643631f2c15139c8a30
@@ -22,5 +22,5 @@ stages:
     outs:
     - path: data/prepared/clients_clean.csv
       hash: md5
-      md5: 12128c6c43c66eb18189fd5a649c6024
-      size: 358214
+      md5: 685d3f760f046317f75eaba788ef7ee9
+      size: 255995
