@@ -46,7 +46,7 @@ jobs:
           python - <<'EOF'
           from airflow.dag_processing.dagbag import DagBag
 
-          db = DagBag(dag_folder="dags", include_examples=False)
+          db = DagBag(dag_folder="dags")
           assert not db.import_errors, db.import_errors
           assert len(db.dags) == 2, f"{len(db.dags)} DAGs trouvés"
           print("OK :", list(db.dags))
