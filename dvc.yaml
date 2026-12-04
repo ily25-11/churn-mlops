@@ -1,4 +1,11 @@
 stages:
+  generate_data:
+    cmd: python -m src.generate_data
+    deps:
+      - src/generate_data.py
+    outs:
+      - data/raw/clients.csv
+
   preparation:
     cmd: python -m src.prepare
     deps:

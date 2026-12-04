@@ -9,12 +9,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.14", cache: pip }
       - run: pip install -r requirements-ci.txt
-      - name: Données
-        run: python -m src.generate_data
-      - name: Nettoyage
-        run: python -m src.prepare
-      - name: Entraînement
-        run: python -m src.train
+      - name: Données, nettoyage et entraînement
+        run: dvc repro --no-commit
       - name: Promotion
         run: python -m src.promote
       - name: Tests
