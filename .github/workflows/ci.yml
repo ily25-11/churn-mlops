@@ -1,0 +1,49 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  modele-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14", cache: pip }
+      - run: pip install -r requirements.txt
+      # ⚠️ adapte aux vraies commandes de ton dvc.yaml
+      - name: Données → nettoyage → entraînement
+        run: dvc repro --no-commit
+      - name: Promotion
+        run: python src/promote.py        # nom à adapter
+      - name: Tests
+        run: pytest -q
+      - name: Build et test de l'image
+        run: |
+          docker build -t churn-api:ci .
+          docker run -d --name api -p 8000:8000 churn-api:ci
+          for i in $(seq 1 20); do curl -sf localhost:8000/health && break || sleep 2; done
+          curl -sf -X POST localhost:8000/predict -H "Content-Type: application/json" \
+            -d '{"anciennete_mois":2,"contrat":"mensuel","appels_service_client":5,"montant_mensuel":80}'
+
+  dags-airflow:
+    runs-on: ubuntu-latest
+    env:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Installer Airflow
+        run: |
+          pip install "apache-airflow==3.4.0" apache-airflow-providers-standard \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.12.txt"
+      - name: Dépendances utilisées par les DAGs
+        run: pip install pandas scikit-learn
+      - name: Les DAGs se chargent
+        run: |
+          python - <<'EOF'
+          from airflow.models.dagbag import DagBag
+          db = DagBag(dag_folder="dags", include_examples=False)
+          assert not db.import_errors, db.import_errors
+          assert len(db.dags) == 3, f"{len(db.dags)} DAGs trouvés"
+          print("OK :", list(db.dags))
+          EOF
