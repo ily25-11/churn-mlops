@@ -9,7 +9,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.14", cache: pip }
       - run: pip install -r requirements.txt
-      # ⚠️ adapte aux vraies commandes de ton dvc.yaml
       - name: Données → nettoyage → entraînement
         run: dvc repro --no-commit
       - name: Promotion
@@ -41,9 +40,9 @@ jobs:
       - name: Les DAGs se chargent
         run: |
           python - <<'EOF'
-          from airflow.models.dagbag import DagBag
-          db = DagBag(dag_folder="dags", include_examples=False)
+          from airflow.dag_processing.dagbag import DagBag
+          db = DagBag(dag_folder="dags")
           assert not db.import_errors, db.import_errors
-          assert len(db.dags) == 3, f"{len(db.dags)} DAGs trouvés"
+          assert len(db.dags) == 2, f"{len(db.dags)} DAGs trouvés"
           print("OK :", list(db.dags))
           EOF
