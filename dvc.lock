@@ -24,3 +24,15 @@ stages:
       hash: md5
       md5: 685d3f760f046317f75eaba788ef7ee9
       size: 255995
+  generate_data:
+    cmd: python -m src.generate_data
+    deps:
+    - path: src/generate_data.py
+      hash: md5
+      md5: 8f111039830e6610fa0f1759593d3544
+      size: 2180
+    outs:
+    - path: data/raw/clients.csv
+      hash: md5
+      md5: c2362a7414300120e72b98b2f03663e7
+      size: 258192
