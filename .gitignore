@@ -10,3 +10,4 @@ data/clean/
 .venv-ml/
 mlartifacts/
 model/
+*:Zone.Identifier
