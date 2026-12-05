@@ -6,9 +6,8 @@ from typing import Literal
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
-
+from fastapi import FastAPI, HTTPException
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "model/model.joblib"))
 META_PATH = MODEL_PATH.with_name("metadata.json")
 SEUIL = 0.5
@@ -58,9 +57,17 @@ def predict(client: Client):
     return Prediction(probabilite=proba, classe=int(proba >= SEUIL),
                       version_modele=state["version"])
 
-@app.post("/predict_batch")
+@app.post("/predict_batch", response_model=list[Prediction])
 def predict_batch(clients: list[Client]):
+    if not 1 <= len(clients) <= 1000:
+        raise HTTPException(
+            status_code=422,
+            detail="Le lot doit contenir entre 1 et 1000 clients.",
+        )
     X = pd.DataFrame([c.model_dump() for c in clients])
     probas = state["model"].predict_proba(X)[:, 1]
-    return [{"probabilite": float(p), "classe": int(p >= SEUIL),
-             "version_modele": state["version"]} for p in probas]
+    return [
+        Prediction(probabilite=float(p), classe=int(p >= SEUIL),
+                   version_modele=state["version"])
+        for p in probas
+    ]

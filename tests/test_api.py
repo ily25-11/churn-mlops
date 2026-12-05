@@ -31,3 +31,21 @@ def test_client_a_risque():
 def test_contrat_inconnu_422():
     with TestClient(app) as c:
         assert c.post("/predict", json={**OK, "contrat": "Inconnu"}).status_code == 422
+
+def test_batch_deux_clients():
+    with TestClient(app) as c:
+        r = c.post("/predict_batch", json=[OK, {**OK, "anciennete_mois": 60, "contrat": "Biennal"}])
+        assert r.status_code == 200
+        res = r.json()
+        assert len(res) == 2
+        assert all(0 <= x["probabilite"] <= 1 for x in res)
+
+
+def test_batch_vide_422():
+    with TestClient(app) as c:
+        assert c.post("/predict_batch", json=[]).status_code == 422
+
+
+def test_batch_client_invalide_422():
+    with TestClient(app) as c:
+        assert c.post("/predict_batch", json=[OK, {**OK, "contrat": "Inconnu"}]).status_code == 422
