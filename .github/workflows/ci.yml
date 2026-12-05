@@ -5,22 +5,24 @@ on: [push, pull_request]
 jobs:
   modele-api:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements-ci.txt
 
       - name: Installer les dépendances
         run: pip install -r requirements-ci.txt
 
-      - name: Données, nettoyage et entraînement
-        run: dvc repro --no-commit
-
+      - name: Données
+        run: python -m src.generate_data
+      - name: Nettoyage
+        run: python -m src.prepare
+      - name: Entraînement
+        run: python -m src.train
       - name: Promotion
         run: python -m src.promote
 
@@ -31,14 +33,10 @@ jobs:
         run: |
           docker build -t churn-api:ci .
           docker run -d --name api -p 8000:8000 churn-api:ci
-
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:8000/health; then
-              break
-            fi
+            if curl -fsS http://localhost:8000/health; then break; fi
             sleep 2
           done
-
           curl -fsS http://localhost:8000/health
           curl -fsS -X POST http://localhost:8000/predict \
             -H "Content-Type: application/json" \
