@@ -25,7 +25,7 @@ def test_proba_dans_0_1():
 
 def test_client_a_risque():
     with TestClient(app) as c:
-        assert c.post("/predict", json=OK).json()["classe"] == 0
+        assert c.post("/predict", json=OK).json()["classe"] == 1
 
 
 def test_contrat_inconnu_422():
